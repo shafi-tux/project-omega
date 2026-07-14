@@ -26,6 +26,6 @@ terraform.tfvars
 # OS
 .DS_Store
 Thumbs.db
-
+CLAUDE.md
 # HuggingFace model cache (downloaded on the instance, not in repo)
 huggingface/

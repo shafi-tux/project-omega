@@ -10,6 +10,13 @@ terraform {
       version = "~> 5.0"
     }
   }
+  backend "s3" {
+		bucket = "sb-660348065846-us-east-1-an"
+		key = "project-omega/terraform.tfstate"
+		region = "us-east-1"
+		use_lockfile = true
+		encrypt = true
+	}
 }
 
 provider "aws" {
@@ -75,7 +82,7 @@ data "aws_ami" "ubuntu" {
 
   filter {
     name   = "name"
-    values = ["ubuntu/images/hvm-ssd/ubuntu-noble-24.04-amd64-server-*"]
+    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
   }
 }
 
@@ -102,4 +109,9 @@ resource "aws_instance" "app" {
     Name        = "bangla-news-${var.environment}"
     Environment = var.environment
   }
+}
+
+resource "aws_eip" "app_ip" {
+	instance = aws_instance.app.id
+	domain = "vpc"
 }

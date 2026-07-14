@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangla News Aggregator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <h1>
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+                Bangla News
+            </h1>
+            <nav>
+                <a href="/" class="active">All News</a>
+                <a href="/grouped">Grouped</a>
+                <a href="/health">Health</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="12" y2="15"/></svg>
+                </div>
+                <div>
+                    <div class="stat-label">Total Articles</div>
+                    <div class="stat-value">{{ articles|length }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/><path d="M12 2a15.3 15.3 0 0 0-4 10 15.3 15.3 0 0 0 4 10"/></svg>
+                </div>
+                <div>
+                    <div class="stat-label">Active Sources</div>
+                    <div class="stat-value">3</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon amber">
+                    <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div>
+                    <div class="stat-label">Last Updated</div>
+                    <div class="stat-value" style="font-size:0.9em;">
+                        <time datetime="{{ last_updated }}">{{ last_updated[:16] if last_updated else '—' }}</time>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <span class="filter-label">Category:</span>
+            <a href="/" class="filter-pill {% if not current_category %}active{% endif %}">All</a>
+            {% for cat in categories[:8] %}
+            <a href="/?category={{ cat }}" class="filter-pill {% if cat == current_category %}active{% endif %}">{{ cat }}</a>
+            {% endfor %}
+            {% if categories|length > 8 %}
+            <button class="filter-pill filter-more" onclick="toggleCategories()" id="catToggle">+{{ categories|length - 8 }} more</button>
+            <span class="filter-extra" id="filterExtra" style="display:none">
+                {% for cat in categories[8:] %}
+                <a href="/?category={{ cat }}" class="filter-pill {% if cat == current_category %}active{% endif %}">{{ cat }}</a>
+                {% endfor %}
+            </span>
+            {% endif %}
+            {% if current_category %}
+            <a href="/" class="filter-clear">Clear</a>
+            {% endif %}
+        </div>
+
+        <p class="article-count">{{ articles|length }} articles{% if current_category %} in {{ current_category }}{% endif %}</p>
+
+        <div class="card-grid">
+            {% for article in articles %}
+            <article class="article-card src-{{ source_class(article.source) }}" style="animation-delay:{{ loop.index0 * 0.03 }}s">
+                <div class="card-meta">
+                    <span class="source-badge">{{ article.source }}</span>
+                </div>
+                <h2 class="card-title">
+                    <a href="/article/{{ article.id }}">{{ article.title }}</a>
+                </h2>
+                {% if article.summary %}
+                <p class="card-snippet">{{ article.summary[:130] }}{% if article.summary|length > 130 %}...{% endif %}</p>
+                {% endif %}
+                <div class="card-footer">
+                    {% if article.published_at %}
+                    <time datetime="{{ article.published_at }}">{{ article.published_at[:16] }}</time>
+                    {% endif %}
+                    {% if article.category %}
+                    <span class="category-pill">{{ article.category }}</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </main>
+
+    <footer>Bangla News Aggregator &middot; Prothom Alo, Jago News24, Ittefaq</footer>
+
+    <script src="/static/app.js" defer></script>
+</body>
+</html>

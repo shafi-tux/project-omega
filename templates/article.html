@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ article.title }} — Bangla News</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <h1>
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+                Bangla News
+            </h1>
+            <nav>
+                <a href="/">All News</a>
+                <a href="/grouped">Grouped</a>
+                <a href="/health">Health</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <a href="/" class="back-link">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Back
+        </a>
+
+        <article class="article-detail">
+            <div class="detail-hero src-{{ source_class(article.source) }}">
+                <h2>{{ article.title }}</h2>
+                <div class="detail-meta">
+                    <span class="source-badge">{{ article.source }}</span>
+                    {% if article.category %}
+                    <span class="category-pill">{{ article.category }}</span>
+                    {% endif %}
+                    {% if article.published_at %}
+                    <time datetime="{{ article.published_at }}" style="color:#9ca3af;font-size:0.85em;">
+                        {{ article.published_at[:16] }}
+                    </time>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="detail-body">
+                {% if article.summary %}
+                <div class="detail-summary">
+                    <h3>Summary</h3>
+                    <p>{{ article.summary }}</p>
+                </div>
+                {% else %}
+                <p class="empty-summary">No summary available</p>
+                {% endif %}
+
+                <a href="{{ article.url }}" target="_blank" rel="noopener" class="original-link">
+                    View Original
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                </a>
+            </div>
+        </article>
+    </main>
+
+    <footer>Bangla News Aggregator</footer>
+
+    <script src="/static/app.js" defer></script>
+</body>
+</html>

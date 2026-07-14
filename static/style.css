@@ -1,0 +1,575 @@
+/* ═══════════════════════════════════════════════
+   Bangla News Aggregator — Modern UI
+   ═══════════════════════════════════════════════ */
+
+/* ── Reset & Base ─────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: "Noto Sans Bengali", "SolaimanLipi", "Hind Siliguri",
+                 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    line-height: 1.7;
+    min-height: 100vh;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ── Header ───────────────────────────────── */
+header {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 0;
+}
+
+header h1 {
+    font-size: 1.3em;
+    font-weight: 700;
+    color: #1a1a2e;
+    white-space: nowrap;
+}
+header h1 span { color: #2563eb; }
+
+nav {
+    display: flex;
+    gap: 4px;
+    background: #f3f4f6;
+    border-radius: 10px;
+    padding: 3px;
+}
+
+nav a {
+    padding: 7px 18px;
+    border-radius: 8px;
+    font-size: 0.9em;
+    font-weight: 500;
+    color: #6b7280;
+    transition: all 0.15s;
+}
+nav a:hover { color: #1a1a2e; }
+nav a.active {
+    background: #fff;
+    color: #2563eb;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+
+/* ── Layout ───────────────────────────────── */
+main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+}
+
+/* ── Stats Bar ────────────────────────────── */
+.stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+.stat-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.stat-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3em;
+    flex-shrink: 0;
+}
+.stat-icon.blue  { background: #dbeafe; }
+.stat-icon.green { background: #d1fae5; }
+.stat-icon.amber { background: #fef3c7; }
+.stat-label { font-size: 0.8em; color: #6b7280; }
+.stat-value { font-size: 1.3em; font-weight: 700; }
+
+/* ── SVG Icons ────────────────────────────── */
+svg.icon { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex-shrink: 0; }
+svg.icon-lg { width: 1.5em; height: 1.5em; vertical-align: -0.25em; flex-shrink: 0; }
+
+/* ── Animations ───────────────────────────── */
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.article-card, .cluster-card, .health-card {
+    animation: cardIn 0.4s ease-out both;
+}
+
+@keyframes statusIn {
+    0%   { transform: scale(0.6); opacity: 0; }
+    70%  { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+}
+.health-card .status-icon svg {
+    animation: statusIn 0.45s ease-out both;
+}
+
+/* Smooth card hover */
+.article-card, .cluster-card {
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* ── Filter Pills ──────────────────────────── */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+    align-items: center;
+}
+.filter-extra { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-label {
+    font-size: 0.85em;
+    font-weight: 600;
+    color: #6b7280;
+    margin-right: 6px;
+}
+
+.filter-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: #4b5563;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+    text-decoration: none;
+    display: inline-block;
+    font-family: inherit;
+}
+.filter-pill:hover { border-color: #2563eb; color: #2563eb; }
+.filter-pill.active {
+    background: #2563eb;
+    color: #fff;
+    border-color: #2563eb;
+}
+.filter-clear {
+    font-size: 0.8em;
+    color: #9ca3af;
+    margin-left: 4px;
+    text-decoration: none;
+}
+.filter-clear:hover { color: #dc2626; }
+
+/* ── Article Cards ─────────────────────────── */
+.article-count {
+    font-size: 0.85em;
+    color: #6b7280;
+    margin-bottom: 16px;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+}
+
+.article-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border-left: 4px solid #d1d5db;
+    transition: box-shadow 0.15s, transform 0.1s;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.article-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transform: translateY(-1px);
+}
+
+/* Source-colored borders */
+.article-card.src-prothomalo  { border-left-color: #dc2626; }
+.article-card.src-jagonews24  { border-left-color: #059669; }
+.article-card.src-ittefaq     { border-left-color: #d97706; }
+
+.card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.source-badge {
+    font-size: 0.75em;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 3px 10px;
+    border-radius: 6px;
+    color: #fff;
+}
+.src-prothomalo .source-badge { background: #dc2626; }
+.src-jagonews24 .source-badge { background: #059669; }
+.src-ittefaq    .source-badge { background: #d97706; }
+
+.card-title {
+    font-size: 1.05em;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #1a1a2e;
+}
+.card-title a:hover { color: #2563eb; }
+
+.card-snippet {
+    font-size: 0.88em;
+    color: #6b7280;
+    line-height: 1.6;
+    flex-grow: 1;
+}
+
+.card-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8em;
+    color: #9ca3af;
+}
+
+.card-footer time { color: #9ca3af; }
+
+.category-pill {
+    font-size: 0.85em;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: #f3f4f6;
+    color: #6b7280;
+    white-space: nowrap;
+}
+
+/* ── Article Detail ────────────────────────── */
+.back-link {
+    display: inline-block;
+    color: #6b7280;
+    font-size: 0.9em;
+    margin-bottom: 16px;
+    transition: color 0.15s;
+}
+.back-link:hover { color: #2563eb; }
+
+.article-detail {
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.detail-hero {
+    padding: 28px 28px 20px;
+    border-top: 5px solid #d1d5db;
+}
+.detail-hero.src-prothomalo  { border-top-color: #dc2626; }
+.detail-hero.src-jagonews24  { border-top-color: #059669; }
+.detail-hero.src-ittefaq     { border-top-color: #d97706; }
+
+.detail-hero h2 {
+    font-size: 1.5em;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+.detail-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.detail-meta .source-badge { font-size: 0.8em; }
+
+.detail-body {
+    padding: 0 28px 28px;
+}
+.detail-summary {
+    background: #f9fafb;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    font-size: 0.95em;
+    color: #4b5563;
+    line-height: 1.7;
+}
+.detail-summary h3 {
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+    margin-bottom: 8px;
+}
+.original-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #2563eb;
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9em;
+    transition: background 0.15s;
+}
+.original-link:hover { background: #1d4ed8; }
+
+.empty-summary {
+    color: #9ca3af;
+    font-style: italic;
+    font-size: 0.9em;
+}
+
+/* ── Clusters / Grouped View ──────────────── */
+.cluster {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+.cluster-header {
+    padding: 16px 22px;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.cluster-header h3 {
+    font-size: 1em;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.cluster-badge {
+    font-size: 0.75em;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #dbeafe;
+    color: #1e40af;
+}
+.cluster-badge.multi {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.cluster-articles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 0;
+}
+.cluster-card {
+    padding: 16px 22px;
+    border-right: 1px solid #f3f4f6;
+    border-bottom: 1px solid #f3f4f6;
+    border-top: 3px solid #d1d5db;
+}
+.cluster-card.src-prothomalo  { border-top-color: #dc2626; }
+.cluster-card.src-jagonews24  { border-top-color: #059669; }
+.cluster-card.src-ittefaq     { border-top-color: #d97706; }
+
+.cluster-card h4 {
+    font-size: 0.95em;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+.cluster-card h4 a:hover { color: #2563eb; }
+.cluster-card .card-summary {
+    font-size: 0.85em;
+    color: #6b7280;
+    line-height: 1.6;
+    margin-bottom: 8px;
+}
+.cluster-card .card-meta {
+    font-size: 0.78em;
+    color: #9ca3af;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.same-source-note {
+    font-size: 0.8em;
+    color: #9ca3af;
+    font-style: italic;
+    padding: 2px 10px;
+    background: #f9fafb;
+    border-radius: 10px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: #fff;
+    border-radius: 14px;
+    color: #6b7280;
+}
+.empty-state .empty-icon { font-size: 3em; margin-bottom: 16px; }
+.empty-state p { margin-bottom: 8px; }
+.empty-state code {
+    background: #f3f4f6;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+/* ── Health Dashboard ──────────────────────── */
+.health-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.health-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+.health-card .status-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6em;
+}
+.health-card .status-icon.ok   { background: #d1fae5; }
+.health-card .status-icon.fail { background: #fee2e2; }
+
+.health-card .source-name {
+    font-weight: 700;
+    font-size: 0.95em;
+}
+.health-card .fetch-count {
+    font-size: 1.4em;
+    font-weight: 700;
+}
+.health-card .fetch-label {
+    font-size: 0.78em;
+    color: #6b7280;
+}
+.health-card .last-run {
+    font-size: 0.78em;
+    color: #9ca3af;
+}
+
+.health-summary {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px 22px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 0.9em;
+    color: #6b7280;
+}
+.health-summary strong { color: #1a1a2e; }
+.health-ok  { color: #16a34a; font-weight: 600; }
+.health-err { color: #dc2626; font-weight: 600; }
+
+.log-toggle {
+    background: none;
+    border: none;
+    font-size: 0.9em;
+    font-weight: 600;
+    color: #2563eb;
+    cursor: pointer;
+    padding: 8px 0;
+    margin-bottom: 12px;
+}
+.log-toggle:hover { text-decoration: underline; }
+
+.log-table-wrap { display: none; }
+.log-table-wrap.open { display: block; }
+
+.log-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    font-size: 0.85em;
+}
+.log-table th {
+    background: #f9fafb;
+    color: #6b7280;
+    font-weight: 600;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.log-table td {
+    padding: 8px 14px;
+    border-bottom: 1px solid #f3f4f6;
+}
+.log-table tr:hover td { background: #f9fafb; }
+
+/* ── Section Headers ──────────────────────── */
+.section-title {
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 24px 0 14px;
+    color: #1a1a2e;
+}
+
+/* ── Footer ───────────────────────────────── */
+footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 0.8em;
+    color: #9ca3af;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 40px;
+}
+
+/* ── Responsive ───────────────────────────── */
+@media (max-width: 700px) {
+    .header-inner { flex-direction: column; align-items: flex-start; }
+    nav { width: 100%; justify-content: center; }
+    nav a { padding: 6px 12px; font-size: 0.82em; }
+    .card-grid { grid-template-columns: 1fr; }
+    .cluster-articles { grid-template-columns: 1fr; }
+    .health-grid { grid-template-columns: 1fr; }
+    .stats-bar { grid-template-columns: 1fr 1fr; }
+    .filter-bar { gap: 5px; }
+    .filter-pill { padding: 5px 10px; font-size: 0.78em; }
+}

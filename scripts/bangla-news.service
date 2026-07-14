@@ -1,0 +1,16 @@
+[Unit]
+Description=Bangla News Aggregator
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/bangla-news
+Environment=BNEWS_DB_PATH=/data/articles.db
+Environment=BNEWS_LOG_FILE=/data/runs.log
+ExecStart=/usr/bin/python3 -m gunicorn --bind 127.0.0.1:8000 --workers 3 wsgi:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

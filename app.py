@@ -63,8 +63,9 @@ def article_detail(article_id):
 def grouped():
     """Grouped/cluster view — one event, multiple sources side by side."""
     clusters = db.get_clusters()
-    # Only show clusters with 2+ articles
-    clusters = [c for c in clusters if len(c["articles"]) >= 2]
+    # Show all clusters. Multi-article clusters are highlighted as cross-source
+    # stories; singletons show as standalone articles (common on incremental runs
+    # where new articles don't match existing seeds at the 0.86 threshold).
     return render_template("grouped.html", clusters=clusters)
 
 

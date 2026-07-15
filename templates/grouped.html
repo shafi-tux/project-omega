@@ -22,31 +22,31 @@
     </header>
 
     <main>
-        {% if not clusters %}
+        {% if not cross_source and not rest %}
         <div class="empty-state">
             <div class="empty-icon">
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
             </div>
             <p><strong>No clusters yet</strong></p>
-            <p>Run <code>python cluster.py</code> to group articles by event. Then return here to see stories from multiple sources side by side.</p>
+            <p>Run <code>python cluster.py</code> to group articles by event.</p>
         </div>
         {% else %}
 
-        <p class="article-count">{{ clusters|length }} story clusters &middot; same event across multiple sources</p>
+        <!-- Cross-source stories (same event, different outlets) -->
+        {% if cross_source %}
+        <h2 class="section-title" style="margin-top:0;">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+            Cross-Source Stories ({{ cross_source|length }})
+        </h2>
+        <p class="article-count">Same event reported by multiple outlets</p>
 
-        {% for cluster in clusters %}
+        {% for cluster in cross_source %}
         {% set sources = cluster.articles|map(attribute='source')|unique|list %}
-        {% set is_cross_source = sources|length >= 2 %}
         <div class="cluster">
             <div class="cluster-header">
                 <h3>
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
-                    {% if is_cross_source %}
                     This story from <span class="cluster-badge multi">{{ sources|length }} sources</span>
-                    {% else %}
-                    Related articles
-                    <span class="same-source-note">Same source</span>
-                    {% endif %}
+                    <span style="font-weight:normal;font-size:0.8em;color:#9ca3af;margin-left:8px;">{{ cluster.articles|length }} articles</span>
                 </h3>
             </div>
             <div class="cluster-articles">
@@ -55,9 +55,7 @@
                     <div class="card-meta" style="margin-bottom:6px;">
                         <span class="source-badge">{{ article.source }}</span>
                     </div>
-                    <h4>
-                        <a href="/article/{{ article.id }}">{{ article.title }}</a>
-                    </h4>
+                    <h4><a href="/article/{{ article.id }}">{{ article.title }}</a></h4>
                     {% if article.summary %}
                     <p class="card-summary">{{ article.summary[:100] }}{% if article.summary|length > 100 %}...{% endif %}</p>
                     {% endif %}
@@ -79,12 +77,49 @@
             </div>
         </div>
         {% endfor %}
+        {% endif %}
+
+        <!-- All other clusters (singletons, same-source) -->
+        {% if rest %}
+        <h2 class="section-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            All Clustered Articles ({{ rest|length }})
+        </h2>
+        <p class="article-count">Includes singletons and same-source clusters from incremental runs</p>
+
+        <div class="card-grid">
+            {% for cluster in rest %}
+            {% set first = cluster.articles[0] %}
+            <article class="article-card src-{{ source_class(first.source) }}">
+                <div class="card-meta">
+                    <span class="source-badge">{{ first.source }}</span>
+                    {% if cluster.articles|length > 1 %}
+                    <span class="same-source-note">{{ cluster.articles|length }} articles</span>
+                    {% endif %}
+                </div>
+                <h2 class="card-title">
+                    <a href="/article/{{ first.id }}">{{ first.title }}</a>
+                </h2>
+                {% if first.summary %}
+                <p class="card-snippet">{{ first.summary[:130] }}{% if first.summary|length > 130 %}...{% endif %}</p>
+                {% endif %}
+                <div class="card-footer">
+                    {% if first.published_at %}
+                    <time datetime="{{ first.published_at }}">{{ first.published_at[:16] }}</time>
+                    {% endif %}
+                    {% if first.category %}
+                    <span class="category-pill">{{ first.category }}</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
 
         {% endif %}
     </main>
 
     <footer>Bangla News Aggregator</footer>
-
     <script src="/static/app.js" defer></script>
 </body>
 </html>

@@ -61,12 +61,21 @@ def article_detail(article_id):
 
 @app.route("/grouped")
 def grouped():
-    """Grouped/cluster view — one event, multiple sources side by side."""
+    """Grouped view — cross-source stories first, then all other clusters."""
     clusters = db.get_clusters()
-    # Show all clusters. Multi-article clusters are highlighted as cross-source
-    # stories; singletons show as standalone articles (common on incremental runs
-    # where new articles don't match existing seeds at the 0.86 threshold).
-    return render_template("grouped.html", clusters=clusters)
+    cross_source = []
+    rest = []
+    for c in clusters:
+        sources = set(a["source"] for a in c["articles"])
+        if len(sources) >= 2:
+            cross_source.append(c)
+        else:
+            rest.append(c)
+    return render_template(
+        "grouped.html",
+        cross_source=cross_source,
+        rest=rest,
+    )
 
 
 @app.route("/health")

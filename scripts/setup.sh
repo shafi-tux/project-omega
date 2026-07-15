@@ -26,6 +26,7 @@ apt-get install -y -qq python3 python3-pip python3-venv nginx git
 
 echo "=== Cloning repository ==="
 git clone "$REPO_URL" "$APP_DIR"
+git config --global --add safe.directory "$APP_DIR"
 
 echo "=== Setting up data directory ($DATA_DIR) ==="
 mkdir -p "$DATA_DIR"

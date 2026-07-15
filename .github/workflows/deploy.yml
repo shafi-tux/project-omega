@@ -17,6 +17,7 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             set -e
+            git config --global --add safe.directory /opt/bangla-news
             cd /opt/bangla-news
             git pull origin master
             pip install -r requirements.txt --quiet

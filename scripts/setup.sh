@@ -76,7 +76,7 @@ systemctl restart nginx
 
 echo "=== Adding cron job (ingest + cluster every 30 min) ==="
 ( crontab -l 2>/dev/null || true
-  echo "*/30 * * * * cd $APP_DIR && BNEWS_DB_PATH=$DATA_DIR/articles.db BNEWS_LOG_FILE=$DATA_DIR/runs.log python3 ingest.py && python3 cluster.py"
+  echo "*/30 * * * * cd $APP_DIR && BNEWS_DB_PATH=$DATA_DIR/articles.db BNEWS_LOG_FILE=$DATA_DIR/runs.log bash -c 'python3 ingest.py && python3 cluster.py'"
 ) | crontab -
 
 echo ""

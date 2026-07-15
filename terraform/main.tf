@@ -31,11 +31,65 @@ resource "aws_key_pair" "deployer" {
   public_key = file(var.ssh_public_key_path)
 }
 
+# ── Networking ─────────────────────────────────────
+
+resource "aws_vpc" "main" {
+  cidr_block           = "10.0.0.0/24"
+  enable_dns_hostnames = true
+  enable_dns_support   = true
+
+  tags = {
+    Name        = "bangla-news-${var.environment}"
+    Environment = var.environment
+  }
+}
+
+resource "aws_internet_gateway" "main" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name        = "bangla-news-${var.environment}"
+    Environment = var.environment
+  }
+}
+
+resource "aws_subnet" "public" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.0.0.0/26"
+  map_public_ip_on_launch = true
+  availability_zone       = "${var.aws_region}a"
+
+  tags = {
+    Name        = "bangla-news-public-${var.environment}"
+    Environment = var.environment
+  }
+}
+
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.main.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.main.id
+  }
+
+  tags = {
+    Name        = "bangla-news-public-${var.environment}"
+    Environment = var.environment
+  }
+}
+
+resource "aws_route_table_association" "public" {
+  subnet_id      = aws_subnet.public.id
+  route_table_id = aws_route_table.public.id
+}
+
 # ── Security Group ────────────────────────────────
 
 resource "aws_security_group" "app" {
   name        = "bangla-news-${var.environment}"
   description = "Allow SSH, HTTP, and HTTPS"
+  vpc_id      = aws_vpc.main.id
 
   ingress {
     description = "SSH"
@@ -89,6 +143,7 @@ data "aws_ami" "ubuntu" {
 resource "aws_instance" "app" {
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
+  subnet_id              = aws_subnet.public.id
   key_name               = aws_key_pair.deployer.key_name
   vpc_security_group_ids = [aws_security_group.app.id]
 
@@ -112,6 +167,5 @@ resource "aws_instance" "app" {
 }
 
 resource "aws_eip" "app_ip" {
-	instance = aws_instance.app.id
-	domain = "vpc"
+  instance = aws_instance.app.id
 }

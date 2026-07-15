@@ -164,12 +164,16 @@ Serves `/static/` directly, proxies everything else to gunicorn on `127.0.0.1:80
 
 ### `terraform/` — Infrastructure as Code
 
+Provisions all AWS resources needed to run the app. Creates an explicit VPC with Internet Gateway (no dependency on the default VPC).
+
 | File | Purpose |
 |---|---|
-| `main.tf` | Provider, key pair, security group, EC2 instance with user-data |
+| `main.tf` | Provider, backend (S3), key pair, VPC + IGW + public subnet + route table, security group, EC2 instance, Elastic IP |
 | `variables.tf` | Input: region, instance type, repo URL, SSH key path |
-| `outputs.tf` | Output: public IP, site URL, SSH command, health URL |
-| `templates/setup.sh.tpl` | User-data script with `REPO_URL` templated |
+| `outputs.tf` | Output: public IP (EIP), site URL, SSH command, health URL |
+| `templates/setup.sh.tpl` | User-data script with `REPO_URL` templated by Terraform |
+
+**Networking**: All resources are in a dedicated VPC (`10.0.0.0/24`) with a single public subnet (`10.0.0.0/26`). A route table sends `0.0.0.0/0` through an Internet Gateway. The security group also lives in this VPC. This guarantees SSH and HTTP are reachable from the internet, and the instance can reach out to GitHub, PyPI, HuggingFace, and RSS feeds.
 
 ### `.github/workflows/deploy.yml` — CI/CD
 Triggered on push to master. SSHs into EC2, pulls code, installs deps, restarts gunicorn. Uses GitHub Secrets: `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`.
